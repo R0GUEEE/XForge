@@ -11,13 +11,12 @@ import Foundation
 /// settings are after the project's own inheritance rules — project settings,
 /// project xcconfig, target xcconfig, target settings, in Xcode's order.
 ///
-/// **Why the parser is written here.** `tuist/XcodeProj` would do this, but it
-/// cannot be used: the app's `xtool` dependency resolves `XcodeGen`, which pins
-/// `XcodeProj` with `exact:` (9.14.0 today), so a newer XcodeProj is
-/// unsatisfiable — asking for one made SwiftPM's resolver spin for 40+ minutes in
-/// CI — and the pinned version declares no iOS support at all. `project.pbxproj`
-/// is an OpenStep property list, and the subset it uses is small, so XForge owns
-/// a parser instead of fighting the graph. See Docs/XCODE-ALTERNATIVE.md.
+/// **Why the parser is written here.** `tuist/XcodeProj` would do this — `xtool`
+/// itself depends on it directly, pinned `from: "9.17.5"`, which does declare iOS
+/// support — but pulling it in just to read a `project.pbxproj` on-device means
+/// taking on its whole dependency graph for one small, stable file format.
+/// `project.pbxproj` is an OpenStep property list, and the subset it uses is
+/// small, so XForge owns a parser instead. See Docs/XCODE-ALTERNATIVE.md.
 ///
 /// Deliberately *not* here yet:
 ///  - anything that compiles (see `NativeToolchain`/`NativeBuildExecutor`);

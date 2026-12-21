@@ -2,6 +2,49 @@
 
 All notable changes to **XForge** are documented here.
 
+## [0.6.1] — 2026-12-21 — Dependencies and CI images brought current
+
+### Changed
+- **`xtool` bumped `1.17.0` → `2.0.0-beta.4`** (pinned `exact:`, since it's a
+  prerelease). At this version `Signer` is a protocol resolved through
+  `swift-dependencies` (`@Dependency(\.signer)`) rather than a struct with a
+  `.first()` factory, and `sign()` gained a `deep: Bool` parameter and changed
+  its `progress` closure from `(Double) -> Void` to `@Sendable (Double?) ->
+  Void`. `App/Services/AppBundleSigner.swift` is migrated to match: it builds
+  the entitlements as `Data` via `PropertyListEncoder` (the new
+  `entitlementMapping` is `[URL: Data]`, not `[URL: Entitlements]`), reads the
+  signer via `@Dependency(\.signer)`, and passes `deep: true`. The now-dead
+  `SigningError.noSignerAvailable` case (nothing threw it under the old API
+  either, once the signer was found) is removed.
+- **New dependency: `swift-dependencies`** (`from: 1.6.2`), needed for
+  `import Dependencies` in `AppBundleSigner.swift`. Pinned to the same floor
+  `xtool`'s own manifest already requires, deliberately *not* the newest tag
+  (`1.17.2`) — that one declares `swift-tools-version: 6.4`, which the Xcode
+  version this project targets cannot resolve.
+- **`ZIPFoundation` bumped `0.9.19` → `0.9.21`** for XForge's own in-app
+  zip/unzip use (`NativeSDK`, `BundledDarwinSDK`, `SnapshotArchive`,
+  `ProjectExporter`, `SnapshotAnalysis`, `IPABuilder`). This is unrelated to,
+  and does not change, the separate exact-commit-pinned ZIPFoundation `0.9.19`
+  profile in `NativeBuildPlan.swift` that the in-app dependency build feature
+  uses for *user projects* — that pin is a deliberate security/audit boundary
+  and stays put.
+- **CI runner images**: `build-ipa.yml` moves from `macos-15-intel` to
+  `macos-26-intel`; `native-toolchain.yml` moves from `macos-15` to
+  `macos-26`. Required for the `xtool` bump above — its manifest now declares
+  `swift-tools-version:6.2`, which an Xcode 16.4-era SwiftPM cannot parse.
+  Local development now needs Xcode 26 or newer for the same reason.
+- **`native-toolchain.yml`'s `swift_ref`/`swift_llvm_ref` defaults are left at
+  `swift-6.2.4-RELEASE` / `swift/release/6.2`**, on purpose, even though Swift
+  6.3.x has shipped upstream since. The bundled Darwin SDK (`darwin-sdk-7`) is
+  unchanged in this release, and the project's own rule is that the native
+  toolchain's Swift frontend must match the Swift runtime inside whatever
+  Darwin SDK ships with the app — advancing the frontend alone would widen
+  that gap, not close it. Revisit `swift_ref` only together with a new bundled
+  SDK.
+- `XFORGE_MARKETING_VERSION` `0.5.0` → `0.6.1`, `XFORGE_BUILD_NUMBER` `8` → `9`
+  (also brings `project.yml` back in sync with this changelog, which had moved
+  to `0.6.0` without a matching version bump).
+
 ## [0.6.0] — 2026-09-24 — The embedded Linux is removed; the toolchain runs in the app
 
 **Breaking change.** XForge no longer boots a Linux guest. The emulator, the

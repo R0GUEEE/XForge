@@ -11,15 +11,18 @@ options:
 packages:
   xtool:
     url: https://github.com/xtool-org/xtool
-    from: 1.17.0
+    exact: 2.0.0-beta.4
   zipfoundation:
     url: https://github.com/weichsel/ZIPFoundation
-    from: 0.9.19
+    from: 0.9.21
+  swift-dependencies:
+    url: https://github.com/pointfreeco/swift-dependencies
+    from: 1.6.2
   # No XcodeProj package here on purpose. Reading an existing .xcodeproj is done by
-  # App/Models/XcodeProject.swift with its own OpenStep parser: the `xtool` package
-  # resolves XcodeGen, which pins XcodeProj with `exact:` (9.14.0 today), so asking
-  # for an iOS-capable XcodeProj is unsatisfiable — it made SwiftPM's resolver hang
-  # for 40+ minutes in CI — and the pinned one declares macOS only.
+  # App/Models/XcodeProject.swift with its own OpenStep parser. `xtool` depends on
+  # `tuist/XcodeProj` directly (not via XcodeGen) pinned `from: "9.17.5"`, which does
+  # declare iOS support today — but XForge still owns its parser rather than taking
+  # on that dependency graph just to read a project.pbxproj on-device.
 
 # ---------------------------------------------------------------------------
 # App identity + shared build settings.
@@ -38,8 +41,8 @@ settings:
     XFORGE_BUNDLE_ID: com.r0gueee.xforge
     XFORGE_DISPLAY_NAME: XForge
     XFORGE_DEVELOPMENT_TEAM: V5GXMU3HC2
-    XFORGE_MARKETING_VERSION: "0.5.0"
-    XFORGE_BUILD_NUMBER: "8"
+    XFORGE_MARKETING_VERSION: "0.6.1"
+    XFORGE_BUILD_NUMBER: "9"
 
 targets:
   XForge:
@@ -67,6 +70,8 @@ targets:
         product: XKit
       - package: zipfoundation
         product: ZIPFoundation
+      - package: swift-dependencies
+        product: Dependencies
       - sdk: WebKit.framework
       - sdk: SystemConfiguration.framework
     settings:
