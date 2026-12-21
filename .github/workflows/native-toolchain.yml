@@ -71,7 +71,7 @@ on:
 
 jobs:
   llvm-ios:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 350
     # `contents: write` is for the publish step at the bottom: the bundle is worth
     # more as a release asset than as a workflow artifact, because artifacts expire
