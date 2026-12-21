@@ -39,8 +39,9 @@ Three things that table already implies:
 
 1. **Project model** — targets, product types, sources, build settings.
    **Readable on-device now** (`App/Models/XcodeProject.swift`), with XForge's own
-   OpenStep parser (see the note in that file on why `tuist/XcodeProj` cannot be
-   used from this dependency graph). An `.xcodeproj` is a text property list.
+   OpenStep parser (see the note in that file on why XForge keeps its own parser
+   instead of pulling in `tuist/XcodeProj`, which `xtool` now depends on directly
+   and which does declare iOS support). An `.xcodeproj` is a text property list.
 2. **Build-setting *evaluation*** — **still open.** The settings a build actually
    uses are computed, not stored: `$(VAR)` expansion, `[sdk=…]`/`[config=…]`
    conditions, and the large set of defaults Xcode supplies. The reader today

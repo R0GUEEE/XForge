@@ -1,3 +1,4 @@
+import Dependencies
 import Foundation
 import Security
 import XKit
@@ -33,13 +34,10 @@ enum AppBundleSigner {
     }
 
     enum SigningError: LocalizedError {
-        case noSignerAvailable
         case entitlementsUnreadable(String)
 
         var errorDescription: String? {
             switch self {
-            case .noSignerAvailable:
-                return "XKit reported no usable codesigning backend in this build."
             case .entitlementsUnreadable(let detail):
                 return "The entitlements could not be read: \(detail)"
             }
@@ -54,7 +52,7 @@ enum AppBundleSigner {
     /// at signing time.
     static func sign(appBundleURL: URL, identity: Identity) async throws {
         let certificate = try Certificate(data: identity.certificateDER)
-        let privateKey = try PrivateKey(data: identity.privateKey)
+        let privateKey = PrivateKey(data: identity.privateKey)
 
         if let profile = identity.provisioningProfile {
             try profile.write(
@@ -64,12 +62,14 @@ enum AppBundleSigner {
         }
 
         let sealedEntitlements = try entitlements(from: identity.entitlementsPlist)
+        let entitlementData = try PropertyListEncoder().encode(sealedEntitlements)
 
-        let signer = try Signer.first()
+        @Dependency(\.signer) var signer
         try await signer.sign(
             app: appBundleURL,
             identity: .real(certificate, privateKey),
-            entitlementMapping: [appBundleURL: sealedEntitlements],
+            entitlementMapping: [appBundleURL: entitlementData],
+            deep: true,
             progress: { _ in }
         )
     }

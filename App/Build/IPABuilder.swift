@@ -3,7 +3,8 @@ import ZIPFoundation
 
 /// Host-side IPA packager: turns a compiled `.app` bundle into a valid, sideloadable
 /// `.ipa`. Fully testable without the VM. Real provisioning signing is layered on via
-/// `CodeSigner` (XKit Zupersign); unsigned/ad-hoc IPAs are exactly what SideStore wants.
+/// `CodeSigner` (XKit's signer — RCodesign since xtool 1.25); unsigned/ad-hoc IPAs
+/// are exactly what SideStore wants.
 struct IPABuilder {
     enum BuilderError: LocalizedError {
         case appNotFound

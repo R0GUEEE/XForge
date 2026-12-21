@@ -56,7 +56,7 @@ permissions:
 jobs:
   ipa:
     name: Build the IPA
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     timeout-minutes: 120
     # Keep only the newest build for each ref. A queued run for an obsolete
     # commit should not block the latest main IPA; PR validation stays isolated.
@@ -68,7 +68,7 @@ jobs:
       DERIVED_DATA_PATH: build/DerivedData
       # Must match XFORGE_MARKETING_VERSION in project.yml; asserted below so a
       # version bump cannot silently produce a mislabelled release.
-      EXPECTED_VERSION: "0.5.0"
+      EXPECTED_VERSION: "0.6.1"
       SPM_CLONES_DIR: .spm
       # The Darwin SDK this IPA carries. Pinned three ways — tag, byte count and
       # SHA-256 — so a re-uploaded or truncated asset fails the build instead of

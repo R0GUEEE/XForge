@@ -106,7 +106,9 @@ in-process toolchain and the SDK in the container.
 
 ## Build the app
 
-Requires macOS + Xcode + [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Requires macOS + Xcode 26 or newer + [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Xcode 26 is the floor because the `xtool` package now declares
+`swift-tools-version:6.2`, which an older Xcode's SwiftPM cannot resolve.
 
 ```bash
 brew install xcodegen
@@ -223,7 +225,7 @@ make icon        # rewrites Support/Assets.xcassets
 
 ## Continuous integration
 
-- **`build-ipa.yml`** — runs on the 4-CPU Intel `macos-15-intel` image (Xcode 16.4), avoiding the capacity-constrained M1 runner queue. It reuses tag/checksum-keyed caches for the native toolchain, optional pinned Darwin SDK archive, Swift package clones, and Xcode DerivedData; `xcodebuild test` / `archive` resolve packages directly rather than starting a separate resolver invocation. Newer builds supersede obsolete queued runs for the same ref. Simulator tests are opt-in, release publishing remains gated, and the final unsigned IPA is verified.
+- **`build-ipa.yml`** — runs on the 4-CPU Intel `macos-26-intel` image (Xcode 26.6), avoiding the capacity-constrained arm64 runner queue. It reuses tag/checksum-keyed caches for the native toolchain, optional pinned Darwin SDK archive, Swift package clones, and Xcode DerivedData; `xcodebuild test` / `archive` resolve packages directly rather than starting a separate resolver invocation. Newer builds supersede obsolete queued runs for the same ref. Simulator tests are opt-in, release publishing remains gated, and the final unsigned IPA is verified.
 - **`native-toolchain.yml`** — cross-builds LLVM's Clang and Mach-O LLD for
   iPhoneOS (and, with `with_swift=true`, Swift's frontend libraries) on a macOS
   runner, merges the static archives into one, compile-checks and link-checks
