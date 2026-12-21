@@ -3,7 +3,7 @@ import Combine
 import XKit
 
 /// Manages Apple Developer Services authentication, certificates and codesigning,
-/// backed by XKit (DeveloperAPI + Zupersign). The GUI uses only this protocol; the
+/// backed by XKit (DeveloperAPI + its signer). The GUI uses only this protocol; the
 /// concrete XKit binding is in `XKitSigningService`.
 @MainActor
 protocol SigningService: ObservableObject {
@@ -75,8 +75,9 @@ final class XKitSigningService: SigningService {
     }
 
     func adhocSign(appURL: URL, entitlements: [String: Any]) async throws {
-        // Real ad-hoc signing of an .app needs a code-signing implementation
-        // (XKit Zupersign's `Sign`). Not wired up, so fail loudly.
+        // Real ad-hoc signing of an .app needs the code-signing implementation
+        // (XKit's `Signer` with `.adhoc`, via `AppBundleSigner`). Not wired up
+        // here, so fail loudly.
         throw SigningError.notImplemented
     }
 }

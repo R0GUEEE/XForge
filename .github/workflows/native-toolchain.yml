@@ -24,8 +24,9 @@ name: Native iOS Toolchain
 #    target, and Swift's host tools have no such destination.
 #
 # The Swift version must match the Swift runtime inside the darwin SDK the app
-# compiles against (that SDK is built from an Xcode; Xcode 26.6 ships Swift
-# 6.2.4), otherwise the frontend cannot read the SDK's standard-library modules.
+# compiles against (that SDK is built from an Xcode — the bundled darwin-sdk-7
+# carries Swift 6.2.x), otherwise the frontend cannot read the SDK's
+# standard-library modules.
 
 on:
   workflow_dispatch:
@@ -71,7 +72,7 @@ on:
 
 jobs:
   llvm-ios:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 350
     # `contents: write` is for the publish step at the bottom: the bundle is worth
     # more as a release asset than as a workflow artifact, because artifacts expire
